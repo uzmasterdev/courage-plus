@@ -124,9 +124,6 @@ for U in "" "--user 0" "--user 10"; do
   "$ADB" shell pm grant $U $PKG android.car.permission.CAR_SPEED >/dev/null 2>&1
   # shellcheck disable=SC2086
   "$ADB" shell pm grant $U $PKG android.car.permission.CAR_ENERGY >/dev/null 2>&1
-  # CHANGE_CONFIGURATION — одноразовый возврат родного масштаба (core.ScreenLegacyRestore, «Масштаб» убран 2026-11-11); язык системы не трогаем.
-  # shellcheck disable=SC2086
-  "$ADB" shell pm grant $U $PKG android.permission.CHANGE_CONFIGURATION >/dev/null 2>&1
   # ACCESS_RESTRICTED_SETTINGS — страховка ручного пути: доступ к уведомлениям и спец.возможности
   # Courage+ можно включить в настройках Android без блокировки Android 13 для сторонних приложений.
   # shellcheck disable=SC2086
