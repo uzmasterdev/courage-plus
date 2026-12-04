@@ -68,18 +68,34 @@ for U in "" "--user 0" "--user 10"; do
   "$ADB" shell appops set $U $INSTALLER_PKG REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1
 done
 
+# H56C (VOYAH Dreamer, сборка V5.x): кроме водителя (user 0) у машины два профиля-клона — экраны пассажира и потолка.
+# Courage+ работает только в профиле водителя, а «adb install» без --user кладёт его во все профили: ставим только
+# в user 0 и убираем копии из клонов (остальные линии — как раньше; на эмуляторе H37 водитель — user 10, там
+# --user не трогаем).
+UFLAG=""
+case "$("$ADB" shell getprop ro.build.display.id 2>/dev/null | tr -d '\r')" in
+  V5.*) UFLAG="--user 0" ;;
+esac
+
 echo "-> установка $(basename "$APK") (~56 МБ вместе с моделью, по USB это до минуты)"
 # Сначала — с установщиком com.mega.appstore как источником установки: тогда автообновление ставит
 # новые версии без подтверждения уже с первого раза. Не вышло — как раньше.
-if "$ADB" install -r -g -i $INSTALLER_PKG "$APK" >/dev/null 2>&1; then
+# shellcheck disable=SC2086
+if "$ADB" install -r -g $UFLAG -i $INSTALLER_PKG "$APK" >/dev/null 2>&1; then
   echo "[ok] Установлено"
-elif "$ADB" install -r -g "$APK" >/dev/null 2>&1; then
+elif "$ADB" install -r -g $UFLAG "$APK" >/dev/null 2>&1; then
   echo "[ok] Установлено"
-elif "$ADB" install -r "$APK" >/dev/null 2>&1; then
+elif "$ADB" install -r $UFLAG "$APK" >/dev/null 2>&1; then
   echo "[ok] Установлено (без -g, права выдать вручную)"
 else
   echo "[x] Установка не прошла. Повтори с выводом: $ADB install -r \"$APK\""
   exit 1
+fi
+if [ -n "$UFLAG" ]; then
+  # Копии в профилях-клонах (поставленные прежней установкой без --user) — убрать; в user 0 приложение остаётся.
+  for CU in 10 11 12 13; do
+    "$ADB" shell pm uninstall --user $CU $PKG >/dev/null 2>&1
+  done
 fi
 
 # Права. Android-user на ГУ обычно 0 (Driver), на AAOS-эмуляторе 10 —

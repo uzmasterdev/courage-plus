@@ -86,13 +86,21 @@ rem ^(эмулятор 2026-09-28^). appop переживает перезагр
 "%ADB%" shell appops set --user 0 %INSTALLER_PKG% REQUEST_INSTALL_PACKAGES allow >nul 2>nul
 "%ADB%" shell appops set --user 10 %INSTALLER_PKG% REQUEST_INSTALL_PACKAGES allow >nul 2>nul
 
+rem H56C ^(VOYAH Dreamer, сборка V5.x^): кроме водителя ^(user 0^) у машины два профиля-клона - экраны пассажира и потолка.
+rem Courage+ работает только в профиле водителя, а install без --user кладёт его во все профили: ставим только
+rem в user 0 и убираем копии из клонов. Остальные линии - как раньше ^(на эмуляторе H37 водитель - user 10^).
+set "UFLAG="
+"%ADB%" shell getprop ro.build.display.id > "%TEMP%\courage_disp.txt" 2>nul
+findstr /b /c:"V5." "%TEMP%\courage_disp.txt" >nul 2>nul
+if not errorlevel 1 set "UFLAG=--user 0"
+
 for %%a in ("%APK%") do echo -^> установка %%~nxa ^(~56 МБ вместе с моделью, по USB это до минуты^)
 rem Сначала - с установщиком как источником установки: автообновление тогда ставит без подтверждения.
-"%ADB%" install -r -g -i %INSTALLER_PKG% "%APK%" >nul 2>nul
+"%ADB%" install -r -g %UFLAG% -i %INSTALLER_PKG% "%APK%" >nul 2>nul
 if not errorlevel 1 goto courage_installed
-"%ADB%" install -r -g "%APK%" >nul 2>nul
+"%ADB%" install -r -g %UFLAG% "%APK%" >nul 2>nul
 if errorlevel 1 (
-  "%ADB%" install -r "%APK%" >nul 2>nul
+  "%ADB%" install -r %UFLAG% "%APK%" >nul 2>nul
   if errorlevel 1 (
     echo [x] Установка не прошла. Повтори с выводом: "%ADB%" install -r "%APK%"
     exit /b 1
@@ -106,6 +114,11 @@ goto courage_done
 :courage_installed
 echo [ok] Установлено
 :courage_done
+rem H56C: копии в профилях-клонах, поставленные прежней установкой без --user, убрать; в user 0 приложение остаётся.
+if defined UFLAG "%ADB%" shell pm uninstall --user 10 %PKG% >nul 2>nul
+if defined UFLAG "%ADB%" shell pm uninstall --user 11 %PKG% >nul 2>nul
+if defined UFLAG "%ADB%" shell pm uninstall --user 12 %PKG% >nul 2>nul
+if defined UFLAG "%ADB%" shell pm uninstall --user 13 %PKG% >nul 2>nul
 
 rem --- права. Android-user на ГУ обычно 0 (Driver), на AAOS-эмуляторе 10 —
 rem     поэтому выдаём и без --user, и на оба id; лишние вызовы молча отпадают.
