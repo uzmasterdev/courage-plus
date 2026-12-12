@@ -7,4 +7,5 @@
 # Бинарники — байт в байт.
 *.apk binary
 *.exe binary
+*.zip binary
 *.dll binary
