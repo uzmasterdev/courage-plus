@@ -1,10 +1,10 @@
 {
   "package": "dev.uzmaster.ucinjector",
-  "versionCode": 30011,
-  "versionName": "3.0.11",
+  "versionCode": 30013,
+  "versionName": "3.0.13",
   "apk": "Courage-Plus.apk",
-  "size": 14711119,
-  "sha256": "3671bd14ebf1a5244bfbb2551c95c9ee10f0250d6e2e686ab4adfe5223ef748a",
+  "size": 14712523,
+  "sha256": "ea215d5ba6edc6601bdfe5e391b57ebc856bf4d32347df0372cb63b0380d45f9",
   "dev_tools": false,
-  "built": "2026-12-24T12:49:02Z"
+  "built": "2026-12-25T07:28:44Z"
 }
